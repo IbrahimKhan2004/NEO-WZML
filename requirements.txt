@@ -30,7 +30,7 @@ pillow
 psutil
 pycountry
 pymongo
-pyroblack
+pyroblack==3.0.5
 python-magic
 pytz
 qbittorrent-api
