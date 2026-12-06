@@ -5,7 +5,6 @@ from asyncio.subprocess import DEVNULL, PIPE
 from os.path import basename, splitext
 from re import IGNORECASE, compile as re_compile, escape, findall as re_findall, sub
 from pycountry import languages
-from bot import LOGGER
 from bot.helper.ext_utils.media_utils import get_streams
 from bot.helper.ext_utils.native_lang import get_native_lang
 
@@ -144,8 +143,7 @@ class MetadataProcessor:
             await self.scan_bps(streams, file_path)
             for s in streams:
                 ctype = s.get("codec_type", "").lower()
-                slang = s.get("tags", {}).get("language", "unknown")
-                LOGGER.info(f"[META-DBG] {file_path} #{s.get('index')} {ctype} tags={s.get('tags')}")
+                slang = {k.lower(): v for k, v in s.get("tags", {}).items()}.get("language", "unknown")
                 if slang in ("unknown", "und"):
                     slang = next((l.alpha_3 for w in re_findall(r"[A-Za-z]+", s.get("tags", {}).get("title", "")) if (l := languages.get(name=w.capitalize()))), slang)
                 full_lang = self.convert_lang_code(slang)
@@ -177,8 +175,8 @@ class MetadataProcessor:
                     and not s.get("disposition", {}).get("attached_pic")
                 ):
                     self.vars["vcodec"] = s.get("codec_name", "")
-        except Exception as e:
-            LOGGER.error(f"[META-DBG] {e}")
+        except Exception:
+            pass
         m = self._year_pattern.findall(bname)
         if m:
             self.vars["year"] = m[-1]
