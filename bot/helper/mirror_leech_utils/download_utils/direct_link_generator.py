@@ -344,6 +344,7 @@ def is_supported_direct_link(link: str) -> bool:
         for x in [
             "tb-cdn",
             "torbox",
+            "urleecher.com",
             "yadi.sk",
             "disk.yandex",
             "buzzheavier",
@@ -437,6 +438,8 @@ def direct_link_generator(link):
         return hubcloud(link)
     elif "tb-cdn" in domain or "torbox" in domain:
         return torbox(link)
+    elif "urleecher.com" in domain:
+        return direct_stream_link(link)
     elif Config.DEBRID_LINK_API and any(
         x in domain for x in debrid_link_supported_sites
     ):
